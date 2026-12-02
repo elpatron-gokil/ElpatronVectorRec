@@ -10,7 +10,7 @@ jobs:
           BT=$(ls -d $SDK/build-tools/* | sort -V | tail -n 1)
           PL=$(ls -d $SDK/platforms/android-* | sort -V | tail -n 1)/android.jar
           mkdir -p libs build/res build/gen build/obj build/dex
-          curl -sL "https://xposed.info" -o libs/api-82.jar || curl -sL "https://jitpack.io" -o libs/api-82.jar
+          curl -fsSL "https://maven.org" -o libs/api-82.jar || curl -fsSL "https://jitpack.io" -o libs/api-82.jar
           $BT/aapt2 compile --dir app/src/main/res -o build/res/res.zip
           $BT/aapt2 link -o build/unaligned.apk -I $PL --manifest app/src/main/AndroidManifest.xml --java build/gen -A app/src/main/assets --min-sdk-version 26 --target-sdk-version 34 build/res/res.zip
           javac -source 1.8 -target 1.8 -bootclasspath $PL -cp libs/api-82.jar -d build/obj app/src/main/java/com/transsion/xos/recorder/*.java
