@@ -1,0 +1,23 @@
+name: Build XOS Recorder
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          SDK=$ANDROID_HOME
+          BT=$(ls -d $SDK/build-tools/* | sort -V | tail -n 1)
+          PL=$(ls -d $SDK/platforms/android-* | sort -V | tail -n 1)/android.jar
+          mkdir -p libs build/res build/gen build/obj build/dex
+          curl -sL "https://xposed.info" -o libs/api-82.jar || curl -sL "https://jitpack.io" -o libs/api-82.jar
+          $BT/aapt2 compile --dir app/src/main/res -o build/res/res.zip
+          $BT/aapt2 link -o build/unaligned.apk -I $PL --manifest app/src/main/AndroidManifest.xml --java build/gen -A app/src/main/assets --min-sdk-version 26 --target-sdk-version 34 build/res/res.zip
+          javac -source 1.8 -target 1.8 -bootclasspath $PL -cp libs/api-82.jar -d build/obj app/src/main/java/com/transsion/xos/recorder/*.java
+          $BT/d8 --lib $PL --output build/dex build/obj/com/transsion/xos/recorder/*.class
+          cd build/dex && zip -u ../unaligned.apk classes.dex && cd ../..
+          $BT/zipalign -p 4 build/unaligned.apk build/aligned.apk
+          keytool -genkeypair -v -keystore build/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Transsion,O=XOS,C=ID"
+          $BT/apksigner sign --ks build/debug.keystore --ks-pass pass:android --out XOS_ScreenRecorder_120Hz.apk build/aligned.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: XOS-Recorder-APK, path: XOS_ScreenRecorder_120Hz.apk }
