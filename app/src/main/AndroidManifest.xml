@@ -1,15 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://android.com" package="com.transsion.xos.recorder">
+<manifest xmlns:android:="http://schemas.android.com/apk/res/android" package="com.transsion.xos.recorder">
     <application android:label="Perekam Layar" android:icon="@drawable/ic_rec" android:hasCode="true" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
         <meta-data android:name="xposedmodule" android:value="true" />
         <meta-data android:name="xposeddescription" android:value="Layanan Perekam Layar XOS &amp; Sinkronisasi Tampilan 120Hz" />
         <meta-data android:name="xposedminversion" android:value="82" />
         <meta-data android:name="xposedscope" android:resource="@array/xposed_scope" />
         <activity android:name=".MainActivity" android:exported="true">
-            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
-        </activity>
-        <service android:name=".RecTileService" android:icon="@drawable/ic_rec" android:label="Perekam Layar" android:permission="android.permission.BIND_QUICK_SETTINGS_TILE" android:exported="true">
-            <intent-filter><action android:name="android.service.quicksettings.action.QS_TILE" /></intent-filter>
-        </service>
-    </application>
-</manifest>
+            <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHERˆÏÚ[[Yš[\‚ˆØXÝ]š]O‚ˆÙ\šXÙH[™›ÚY›˜[YOH‹”™XÕ[TÙ\šXÙHˆ[™›ÚYšXÛÛH˜]ØX›KÚX×Ü™XÈˆ[™›ÚY›X™[H”\™ZØ[H^X\ˆˆ[™›ÚYœ\›Z\ÜÚ[ÛH˜[™›ÚYœ\›Z\ÜÚ[Û‹’S‘ÔURPÒ×ÔÑUS‘Ô×ÕSHˆ[™›ÚY™^ÜYHYH‚ˆ[[Yš[\XÝ[Ûˆ[™›ÚY›˜[YOH˜[™›ÚYœÙ\šXÙKœ]ZXÚÜÙ][™ÜË˜XÝ[Û‹”T×ÕSHˆÏÚ[[Yš[\‚ˆÜÙ\šXÙO‚ˆØ\XØ][Û‚ÛX[šY™\Ý
