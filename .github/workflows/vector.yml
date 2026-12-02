@@ -9,11 +9,62 @@ jobs:
           SDK=$ANDROID_HOME
           BT=$(ls -d $SDK/build-tools/* | sort -V | tail -n 1)
           PL=$(ls -d $SDK/platforms/android-* | sort -V | tail -n 1)/android.jar
-          mkdir -p libs build/res build/gen build/obj build/dex
-          curl -fsSL "https://maven.org" -o libs/api-82.jar || curl -fsSL "https://jitpack.io" -o libs/api-82.jar
+          mkdir -p stub/de/robv/android/xposed/callbacks build/res build/gen build/obj build/dex
+
+          cat << 'JAVA' > stub/de/robv/android/xposed/IXposedHookLoadPackage.java
+          package de.robv.android.xposed;
+          import de.robv.android.xposed.callbacks.XC_LoadPackage;
+          public interface IXposedHookLoadPackage {
+              void handleLoadPackage(XC_LoadPackage.LoadPackageParam lpparam) throws Throwable;
+          }
+          JAVA
+
+          cat << 'JAVA' > stub/de/robv/android/xposed/callbacks/XC_LoadPackage.java
+          package de.robv.android.xposed.callbacks;
+          public class XC_LoadPackage {
+              public static class LoadPackageParam {
+                  public String packageName;
+                  public ClassLoader classLoader;
+              }
+          }
+          JAVA
+
+          cat << 'JAVA' > stub/de/robv/android/xposed/XC_MethodHook.java
+          package de.robv.android.xposed;
+          public abstract class XC_MethodHook {
+              public static class MethodHookParam {
+                  public Object thisObject;
+                  public Object[] args;
+                  public void setResult(Object result) {}
+              }
+              protected void beforeHookedMethod(MethodHookParam param) throws Throwable {}
+              protected void afterHookedMethod(MethodHookParam param) throws Throwable {}
+          }
+          JAVA
+
+          cat << 'JAVA' > stub/de/robv/android/xposed/XposedHelpers.java
+          package de.robv.android.xposed;
+          public class XposedHelpers {
+              public static Class<?> findClass(String className, ClassLoader classLoader) { return null; }
+              public static Object getObjectField(Object obj, String fieldName) { return null; }
+          }
+          JAVA
+
+          cat << 'JAVA' > stub/de/robv/android/xposed/XposedBridge.java
+          package de.robv.android.xposed;
+          import java.util.Set;
+          public class XposedBridge {
+              public static Set<?> hookAllMethods(Class<?> hookClass, String methodName, XC_MethodHook callback) { return null; }
+              public static void log(String text) {}
+          }
+          JAVA
+
+          javac -source 1.8 -target 1.8 -d stub stub/de/robv/android/xposed/*.java stub/de/robv/android/xposed/callbacks/*.java
+          jar cf stub/xposed.jar -C stub de
+
           $BT/aapt2 compile --dir app/src/main/res -o build/res/res.zip
           $BT/aapt2 link -o build/unaligned.apk -I $PL --manifest app/src/main/AndroidManifest.xml --java build/gen -A app/src/main/assets --min-sdk-version 26 --target-sdk-version 34 build/res/res.zip
-          javac -source 1.8 -target 1.8 -bootclasspath $PL -cp libs/api-82.jar -d build/obj app/src/main/java/com/transsion/xos/recorder/*.java
+          javac -source 1.8 -target 1.8 -bootclasspath $PL -cp stub/xposed.jar -d build/obj app/src/main/java/com/transsion/xos/recorder/*.java
           $BT/d8 --lib $PL --output build/dex build/obj/com/transsion/xos/recorder/*.class
           cd build/dex && zip -u ../unaligned.apk classes.dex && cd ../..
           $BT/zipalign -p 4 build/unaligned.apk build/aligned.apk
